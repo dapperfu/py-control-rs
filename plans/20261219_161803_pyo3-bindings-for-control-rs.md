@@ -49,7 +49,7 @@ Rust-backed functions: `lyap`, `dlyap`, `care`, `dare`, `lqr`, `dlqr`,
 - [x] Add `Cargo.toml` for the extension crate
 - [x] Add `src/lib.rs` native bindings
 - [x] Add `pyproject.toml`
-- [ ] Add `python/control_rs/__init__.py` drop-in layer
+- [x] Add `python/control_rs/__init__.py` drop-in layer
 - [ ] Add `tests/test_parity.py`
 - [ ] Add `notebooks/benchmark.ipynb`
 - [ ] Add `README.md`
