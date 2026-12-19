@@ -208,7 +208,8 @@ def place(A, B, p):
 
 @_routed(_ct.acker)
 def acker(A, B, poles):
-    return _native.acker(_m(A), _m(B), *_poles(poles))
+    # python-control returns the single-input Ackermann gain as a 1-D array.
+    return _native.acker(_m(A), _m(B), *_poles(poles))[0]
 
 
 place_acker = _routed(_ct.place_acker)(acker.__wrapped_rust__)
