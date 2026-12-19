@@ -1,0 +1,6 @@
+[submodule "vendor/control-rs"]
+	path = vendor/control-rs
+	url = https://github.com/dapperfu/control-rs
+[submodule "vendor/RLICOT"]
+	path = vendor/RLICOT
+	url = https://github.com/dapperfu/RLICOT

@@ -45,7 +45,7 @@ Rust-backed functions: `lyap`, `dlyap`, `care`, `dare`, `lqr`, `dlqr`,
 ## TODO
 
 - [x] Save this plan to `plans/`
-- [ ] Add control-rs and RLICOT as submodules under `vendor/`
+- [x] Add control-rs and RLICOT as submodules under `vendor/`
 - [ ] Add `Cargo.toml` for the extension crate
 - [ ] Add `src/lib.rs` native bindings
 - [ ] Add `pyproject.toml`
