@@ -48,7 +48,7 @@ Rust-backed functions: `lyap`, `dlyap`, `care`, `dare`, `lqr`, `dlqr`,
 - [x] Add control-rs and RLICOT as submodules under `vendor/`
 - [x] Add `Cargo.toml` for the extension crate
 - [x] Add `src/lib.rs` native bindings
-- [ ] Add `pyproject.toml`
+- [x] Add `pyproject.toml`
 - [ ] Add `python/control_rs/__init__.py` drop-in layer
 - [ ] Add `tests/test_parity.py`
 - [ ] Add `notebooks/benchmark.ipynb`

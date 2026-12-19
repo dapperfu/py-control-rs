@@ -1,0 +1,56 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "control-rs"
+dynamic = ["version"]
+description = "Drop-in replacement for python-control with numeric kernels from the Rust control-rs crate"
+readme = "README.md"
+license = { text = "BSD-3-Clause" }
+requires-python = ">=3.10"
+authors = [{ name = "dapperfu" }]
+keywords = ["control", "control systems", "lqr", "riccati", "rust", "pyo3"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "control>=0.10.1,<0.11",
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+bench = ["jupyter", "nbconvert", "ipykernel", "matplotlib", "pandas"]
+dev = ["control-rs[test,bench]", "maturin>=1.7,<2", "ruff"]
+
+[project.urls]
+Homepage = "https://github.com/dapperfu/py-control-rs"
+Source = "https://github.com/dapperfu/py-control-rs"
+"Rust crate" = "https://github.com/dapperfu/control-rs"
+"python-control" = "https://github.com/python-control/python-control"
+
+[tool.maturin]
+python-source = "python"
+module-name = "control_rs._native"
+features = ["pyo3/extension-module"]
+strip = true
+include = [{ path = "vendor/**/*", format = "sdist" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
