@@ -52,5 +52,5 @@ Rust-backed functions: `lyap`, `dlyap`, `care`, `dare`, `lqr`, `dlqr`,
 - [x] Add `python/control_rs/__init__.py` drop-in layer
 - [x] Add `tests/test_parity.py`
 - [x] Add `notebooks/benchmark.ipynb`
-- [ ] Add `README.md`
+- [x] Add `README.md`
 - [ ] Add `.gitignore` and CI workflow
