@@ -1,0 +1,22 @@
+[package]
+name = "py-control-rs"
+version = "0.1.0"
+edition = "2024"
+description = "PyO3 bindings that make control-rs a drop-in backend for python-control"
+license = "BSD-3-Clause"
+repository = "https://github.com/dapperfu/py-control-rs"
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+control-rs = { path = "vendor/control-rs" }
+pyo3 = { version = "0.25", features = ["extension-module", "abi3-py310"] }
+numpy = "0.25"
+num-complex = "0.4"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
