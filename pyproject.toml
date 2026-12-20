@@ -31,7 +31,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
-bench = ["jupyter", "nbconvert", "ipykernel", "matplotlib", "pandas"]
+bench = ["jupyter", "nbconvert", "ipykernel", "matplotlib", "pandas", "seaborn"]
 dev = ["control-rs[test,bench]", "maturin>=1.7,<2", "ruff"]
 
 [project.urls]
