@@ -140,6 +140,10 @@ The machine was an x86_64 Linux box with Python 3.12.3, numpy 2.5.5, python-cont
 - **`zeros`.** Without slycot, python-control can report numerically infinite zeros
   (seen: −4.6e17). control-rs does not report them. control-rs also computes MIMO
   non-square zeros and `hankel_singular_values` without slycot, where python-control raises.
+- **`frequency_response` rounding.** Values agree with python-control to within a few
+  ulps but are not bit-identical, so python-control's own `frd_test.py::test_frequency_response`
+  (exact equality against `sys(1j*omega)`) fails. All other python-control 0.10.2 tests that
+  pass without control-rs also pass with it.
 - **Methods.** Only module-level functions are routed. Methods on python-control objects,
   such as `sys.poles()` or `sys.sample()`, still run in python-control.
 - **Not routed.** Transfer-function inputs to the time and frequency responses, `dt=True`,
