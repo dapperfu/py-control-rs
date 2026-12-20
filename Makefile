@@ -16,13 +16,11 @@ docs: $(HTML)
 
 
 # Execute in place so the notebook on disk carries its outputs, then render without re-running.
-docs/%.html: notebooks/%.ipynb | docs
+docs/%.html: notebooks/%.ipynb
+	@mkdir -p docs
 	$(NBCONVERT) --to notebook --execute --inplace \
 		--ExecutePreprocessor.timeout=$(TIMEOUT) $<
 	$(NBCONVERT) --to html --output-dir docs $<
-
-docs:
-	mkdir -p docs
 
 clean-docs:
 	rm -f $(HTML)
