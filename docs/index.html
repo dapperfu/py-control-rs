@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>py-control-rs</title>
+<style>
+  body { font: 16px/1.6 Georgia, "Times New Roman", serif; color: #222; background: #fdfdfb;
+         max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 2rem; margin-bottom: .2rem; }
+  .sub { color: #666; font-style: italic; margin-top: 0; }
+  h2 { font-size: 1.2rem; border-bottom: 1px solid #ddd; padding-bottom: .2rem; margin-top: 2.2rem; }
+  code, pre { font-family: Menlo, Consolas, monospace; font-size: .88em; }
+  pre { background: #f3f2ee; padding: .8rem 1rem; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #eee; vertical-align: top; }
+  a { color: #8a3b12; }
+  .note { font-size: .9rem; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>py-control-rs</h1>
+<p class="sub">An academic endeavor aboard the &ldquo;Rustification&rdquo; bandwagon:
+python-control, with its numeric kernels rewritten in Rust.</p>
+
+<h2>1. Premise</h2>
+<p>Every few months another Python library is &ldquo;rewritten in Rust&rdquo;. This project asks the
+question honestly for control systems: if the kernels of
+<a href="https://github.com/python-control/python-control">python-control</a> run in Rust
+(<a href="https://github.com/dapperfu/control-rs">control-rs</a>, via PyO3), what is actually
+gained, and where is nothing gained at all?</p>
+<pre>import control as ct        # before
+import control_rs as ct     # after: same code, Rust underneath</pre>
+
+<h2>2. Approach</h2>
+<ul>
+  <li><code>control_rs</code> re-exports every public name of <code>control</code>.</li>
+  <li>24 functions (Riccati and Lyapunov solvers, LQR, pole placement, time and frequency
+      responses, conversions) are routed to Rust when the call is one the native layer handles.</li>
+  <li>Anything else, or any call Rust rejects, falls back to python-control, so results,
+      errors and plotting stay python-control's own.</li>
+  <li>A parity test suite compares both backends at <code>rtol=1e-8</code>.</li>
+</ul>
+
+<h2>3. Benchmarks</h2>
+<p>The notebooks are the evidence. Each is executed and rendered here by <code>make docs</code>.</p>
+<table>
+  <tr><th>Notebook</th><th>What it measures</th></tr>
+  <tr><td><a href="benchmark.html">benchmark</a></td>
+      <td>All Rust-routed functions, both backends, state dimension <i>n</i> = 2, 8, 32: agreement check, then speedup.</td></tr>
+  <tr><td><a href="step_response.html">step_response</a></td>
+      <td>Second-order step response, 130&nbsp;001 points.</td></tr>
+  <tr><td><a href="impulse_response.html">impulse_response</a></td>
+      <td>Second-order impulse response, 400&nbsp;001 points.</td></tr>
+  <tr><td><a href="forced_response.html">forced_response</a></td>
+      <td>Second-order system driven by a square wave, 130&nbsp;001 points.</td></tr>
+  <tr><td><a href="bode.html">bode</a></td>
+      <td>Frequency response at 45&nbsp;000 log-spaced frequencies.</td></tr>
+</table>
+
+<h2>4. Findings, briefly</h2>
+<ul>
+  <li>Rust wins most on small systems and long simulations, where Python per-call overhead dominates.</li>
+  <li>For larger <i>n</i>, the Riccati solvers and <code>poles</code> match or trail LAPACK through numpy/scipy.
+      The bandwagon does not carry every workload.</li>
+  <li>Measure your own case with <code>ct.use_rust(False)</code> as the baseline.</li>
+</ul>
+
+<h2>5. Authorship</h2>
+<p>Directed by a Master of Engineering specializing in controls, who set the goals, scope and
+acceptance criteria. The code, tests, packaging, notebooks and this page were written by an AI
+coding agent (Claude) and checked against python-control by the parity suite.</p>
+
+<h2>6. Reproduce</h2>
+<pre>git clone --recurse-submodules https://github.com/dapperfu/py-control-rs
+cd py-control-rs &amp;&amp; pip install ".[dev,bench]"
+make docs</pre>
+<p class="note">Source: <a href="https://github.com/dapperfu/py-control-rs">github.com/dapperfu/py-control-rs</a></p>
+
+</body>
+</html>
