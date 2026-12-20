@@ -158,7 +158,9 @@ def dlyap(A, Q, C=None, E=None, method=None):
 
 @_routed(_ct.care)
 def care(A, B, Q, R=None, S=None, E=None, stabilizing=True, method=None, **kwargs):
-    _require(method is None and not kwargs)
+    # Purpose: Leave anti-stabilizing solutions to python-control.
+    # Rationale: python-control raises ControlArgument for stabilizing=False without slycot.
+    _require(method is None and not kwargs and stabilizing)
     return _native.care(_m(A), _m(B), _m(Q), _opt(R), _opt(S), _opt(E), bool(stabilizing))
 
 
@@ -288,6 +290,12 @@ def sample_system(sysc, Ts, method="zoh", alpha=None, prewarp_frequency=None,
     _require(method in _SAMPLE_METHODS and not kwargs and _ct.isctime(sysc, strict=True))
     a, b, c, d, _ = _ss_args(sysc)
     _require(np.isscalar(Ts) and Ts > 0)
+    # Purpose: Keep python-control's warning when prewarp_frequency is ignored.
+    # Rationale: Same condition as StateSpace.sample, so callers see the same warning.
+    if prewarp_frequency is not None and not (
+            method in ("bilinear", "tustin") or (method == "gbt" and alpha == 0.5)):
+        warnings.warn("prewarp_frequency ignored: incompatible conversion", stacklevel=2)
+        prewarp_frequency = None
     ad, bd, cd, dd = _native.c2d(a, b, c, d, float(Ts), method, alpha, prewarp_frequency)
     if name is None and copy_names:
         name = _converted_name(sysc, "sampled", keep_generic=True)
@@ -319,6 +327,12 @@ def _multi_trace(kind, sysdata, timepts, input_indices, output_indices, timepts_
         x0 = np.broadcast_to(np.asarray(initial_state, dtype=float), (sys.nstates,))
         t, y, x, u = _native.step_response(a, b, c, d, dt, T, np.ascontiguousarray(x0))
     else:
+        # Purpose: Keep python-control's direct-feedthrough warning for impulse responses.
+        if np.any(sys.D != 0) and _ct.isctime(sys):
+            warnings.warn("System has direct feedthrough: `D != 0`. The "
+                          "infinite impulse at `t=0` does not appear in the "
+                          "output.\n"
+                          "Results may be meaningless!", stacklevel=3)
         t, y, x, u = _native.impulse_response(a, b, c, d, dt, T)
     return TimeResponseData(
         t, y, x, u, issiso=sys.issiso(), output_labels=sys.output_labels,
@@ -386,14 +400,12 @@ def frequency_response(sysdata, omega=None, omega_limits=None, omega_num=None, H
                        squeeze=None):
     sys = sysdata
     a, b, c, d, dt = _ss_args(sys)
-    if omega is None:
-        w, given = _ct.freqplot._determine_omega_vector(sys, None, omega_limits, omega_num,
-                                                        Hz=Hz)
-        if dt > 0 and not given:
-            w = w[w < np.pi / dt]
-    else:
-        _require(omega_limits is None)
-        w = np.atleast_1d(omega)
+    # Purpose: Pick frequencies exactly as python-control does.
+    # Rationale: A two-element list for omega means limits there, and omega_limits must be honoured.
+    omega_num = _ct.config._get_param("freqplot", "number_of_samples", omega_num)
+    w, given = _ct.freqplot._determine_omega_vector([sys], omega, omega_limits, omega_num, Hz=Hz)
+    if dt > 0 and not given:
+        w = w[w < np.pi / dt]
     w = np.ascontiguousarray(np.sort(np.asarray(w, dtype=float).ravel()))
     if dt > 0 and np.any(w * dt > np.pi):
         warnings.warn("__call__: evaluation above Nyquist frequency", stacklevel=2)
